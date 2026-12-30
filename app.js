@@ -64,6 +64,7 @@
     }
     const couple = polaroids('couple');
     const tomas = polaroids('tomas');
+    polaroids('eliska');
 
     // carousel – řada polaroidů, které se posouvají do strany
     function carousel(el, items, title) {

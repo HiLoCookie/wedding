@@ -313,6 +313,11 @@ input:focus, textarea:focus { outline: none; border-color: var(--shu); box-shado
 
 /* ============ Carousel ============ */
 .car-wrap { margin-top: 30px; }
+.subtitle {
+  text-align: center; font-family: var(--serif); font-weight: 800; font-size: 26px;
+  margin: 46px 0 6px;
+}
+.subtitle::before, .subtitle::after { content: '—'; color: var(--shu); margin: 0 12px; font-weight: 400; }
 .car-title { text-align: center; font-family: var(--serif); font-weight: 800; font-size: 22px; margin: 0 0 4px; }
 .car { position: relative; }
 .car-track {

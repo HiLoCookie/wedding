@@ -60,6 +60,17 @@ window.WEDDING = {
       { g: '104', src: 'assets/photos/japonsko-zahrada.webp', caption: 'Až se tam vrátíme 🌿' },
       { g: '032', src: 'assets/photos/my-vecer.webp', caption: '', pos: 'center 30%' },
     ],
+    // Malá Eliška – fotky z dětství (pos = která část fotky zůstane vidět při ořezu na polaroid)
+    eliska: [
+      { g: 'e00', caption: 'Na hrnčířském kruhu', pos: '62% center' },
+      { g: 'e02', caption: '', pos: '68% center' },
+      { g: 'e04', caption: 'Na vodě', pos: '45% center' },
+      { g: 'e05', caption: 'Lukostřelkyně 🏹', pos: '45% center' },
+      { g: 'e03', caption: '', pos: 'center' },
+      { g: 'e01', caption: '', pos: '62% center' },
+      { g: 'e06', caption: '', pos: '45% center' },
+      { g: 'e07', caption: '', pos: 'center' },
+    ],
     // Malý Tomáš – vybrané fotky z dětství (zbytek je pod tlačítkem „Zobrazit zbytek fotek“)
     tomas: [
       { g: 't25', caption: '' },
