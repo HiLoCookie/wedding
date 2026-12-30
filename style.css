@@ -12,8 +12,9 @@
   --sakura: #f2c6c9;
   --line: rgba(43, 38, 34, .15);
   --radius: 14px;
-  --serif: 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
-  --sans: 'Zen Kaku Gothic New', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* latinka (s háčky a čárkami) z Noto, japonské znaky z japonských písem */
+  --serif: 'Noto Serif Display', 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+  --sans: 'Noto Sans', 'Zen Kaku Gothic New', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -226,6 +227,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--shu); box-shado
 
 .reveal { display: none; }
 .reveal.on { display: block; animation: fade .3s ease; }
+.reveal.sub { margin-left: 14px; padding-left: 16px; border-left: 3px solid var(--sakura); }
 @keyframes fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
 .hp { position: absolute; left: -9999px; }

@@ -17,13 +17,13 @@
 
 // ---------------- NASTAVENÍ (upravte) ----------------
 const CONFIG = {
-  COUPLE_EMAIL: 'vas.email@example.com',     // TODO: kam chodí přehledy a kopie
-  COUPLE_NAMES: 'Jméno & Jméno',             // TODO
-  WEDDING_DATE: '2027-06-12',                // TODO: RRRR-MM-DD
-  WEDDING_TIME: '14:00',                     // TODO
-  RSVP_DEADLINE: '2027-04-30',               // TODO: RRRR-MM-DD (stejné jako v config.js)
-  PLACE: 'Statek U Lípy, Obec 123',          // TODO
-  WEBSITE_URL: 'https://example.github.io/wedding/', // TODO
+  COUPLE_EMAIL: 'eliska.vyskocilova.sos@gmail.com', // kam chodí přehledy a kopie
+  COUPLE_NAMES: 'Eliška & Tomáš',
+  WEDDING_DATE: '2027-09-11',                // RRRR-MM-DD
+  WEDDING_TIME: '13:00',                     // začátek obřadu
+  RSVP_DEADLINE: '2027-02-15',               // RRRR-MM-DD (stejné jako v config.js)
+  PLACE: 'Naše zahrada & stodola, Lhenice 45, 415 01 Teplice',
+  WEBSITE_URL: 'https://hilocookie.github.io/wedding/', // TODO: zkontrolujte, že web běží na této adrese
   REMINDER_DAYS: [30, 7],                    // kolik dní před svatbou poslat upomínku
   REMINDER_NOTE: 'Aktuální program a všechny informace najdete na webu.', // doplňující věta do upomínky
   SEND_HOUR: 9,                              // v kolik hodin běží denní kontrola
@@ -41,7 +41,9 @@ const HEADERS = ['Odesláno', 'Jméno', 'E-mail', 'Účast', 'Počet osob', 'Dop
 const NEWS_HEADERS = ['Předmět', 'Text zprávy', 'Komu (Dorazí / Všichni)', 'Odesláno'];
 
 const ATTEND = { yes: 'Dorazím', plus: 'Dorazím s doprovodem', no: 'Nedorazím' };
-const STAY = { yes: 'Ano – chci ubytování', no: 'Ne – pojedu domů', open: 'Pod širákem', tent: 'Ve stanu' };
+const STAY = { hotel: 'Ano – hotel', tent: 'Ano – ve stanu', open: 'Ano – pod širákem', no: 'Ne – pojedu domů',
+  yes: 'Ano – chci ubytování' /* starší verze formuláře */ };
+const ROOM = { single: 'samostatný pokoj', share: 'nevadí sdílet pokoj' };
 
 // ============================================================
 //  WEB: příjem formuláře
@@ -111,6 +113,7 @@ function normalize_(d) {
     companions: Math.max(0, Math.min(10, parseInt(d.companions, 10) || 0)),
     companionNames: clean(d.companionNames),
     accommodation: STAY[d.accommodation] ? d.accommodation : '',
+    room: ROOM[d.room] ? d.room : '',
     song1: clean(d.song1, 200),
     song2: clean(d.song2, 200),
     diet: clean(d.diet),
@@ -122,8 +125,14 @@ function normalize_(d) {
   if (r.attendance !== 'plus') { r.companions = 0; r.companionNames = ''; }
   if (r.attendance === 'plus' && r.companions < 1) r.companions = 1;
   if (r.attendance === 'no') { r.accommodation = ''; r.song1 = ''; r.song2 = ''; r.diet = ''; }
+  if (!(r.accommodation === 'hotel' && r.attendance === 'yes')) r.room = '';
   r.people = r.attendance === 'no' ? 0 : 1 + r.companions;
   return r;
+}
+
+function stayLabel_(r) {
+  const base = STAY[r.accommodation] || '';
+  return base && r.room ? base + ' (' + ROOM[r.room] + ')' : base;
 }
 
 function upsert_(r) {
@@ -131,7 +140,7 @@ function upsert_(r) {
   const now = new Date();
   const companions = r.companions ? r.companions + (r.companionNames ? ' – ' + r.companionNames : '') : '';
   const row = [now, r.name, r.email, ATTEND[r.attendance], r.people, companions,
-    STAY[r.accommodation] || '', r.song1, r.song2, r.diet, r.message, now];
+    stayLabel_(r), r.song1, r.song2, r.diet, r.message, now];
 
   const last = sh.getLastRow();
   if (last > 1) {
@@ -161,7 +170,7 @@ function sendConfirmation_(r, updated) {
   const rows = [['Účast', ATTEND[r.attendance]]];
   if (coming) {
     rows.push(['Počet osob', r.people + (r.companionNames ? ' (' + r.companionNames + ')' : '')]);
-    rows.push(['Přespání', STAY[r.accommodation] || '—']);
+    rows.push(['Přespání', stayLabel_(r) || '—']);
     if (r.song1 || r.song2) rows.push(['Písničky', [r.song1, r.song2].filter(String).join('<br>')]);
     if (r.diet) rows.push(['Strava', esc_(r.diet)]);
   }

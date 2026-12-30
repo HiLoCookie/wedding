@@ -5,8 +5,9 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
   const weddingDate = new Date(C.date);
-  const fmtDate = (d, opts) => d.toLocaleDateString('cs-CZ', opts);
-  const deadlineDate = new Date(C.rsvpDeadline + 'T23:59:59');
+  // vždy český čas, ať host kdekoli na světě vidí stejné datum a hodinu
+  const fmtDate = (d, opts) => d.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', ...opts });
+  const deadlineDate = new Date(C.rsvpDeadline + 'T23:59:59+01:00');
 
   // ---------- naplnění textů z config.js ----------
   $$('[data-name="a"]').forEach(el => (el.textContent = C.couple.a));
@@ -14,7 +15,7 @@
   document.title = `${C.couple.a} & ${C.couple.b} – svatba`;
   $$('[data-date]').forEach(el => {
     el.textContent = fmtDate(weddingDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
-      ' · ' + weddingDate.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+      ' · ' + weddingDate.toLocaleTimeString('cs-CZ', { timeZone: 'Europe/Prague', hour: '2-digit', minute: '2-digit' });
   });
   $$('[data-deadline]').forEach(el => (el.textContent = fmtDate(deadlineDate, { day: 'numeric', month: 'long', year: 'numeric' })));
   $$('[data-place]').forEach(el => (el.textContent = `${C.place.name}, ${C.place.address}`));
@@ -207,9 +208,16 @@
   const form = $('#rsvp-form');
   const status = $('.form-status', form);
 
+  // data-when="pole=hodnota1,hodnota2&jinePole=hodnota" – blok se ukáže, když platí všechny podmínky
   function updateReveal() {
-    const att = (form.attendance.value || '');
-    $$('.reveal', form).forEach(el => el.classList.toggle('on', el.dataset.showIf.split(' ').includes(att)));
+    $$('.reveal', form).forEach(el => {
+      const ok = el.dataset.when.split('&').every(cond => {
+        const [name, vals] = cond.split('=');
+        const field = form.elements[name];
+        return field && vals.split(',').includes(field.value || '');
+      });
+      el.classList.toggle('on', ok);
+    });
   }
   form.addEventListener('change', updateReveal);
 
@@ -226,7 +234,11 @@
     if (err) { setStatus(err, 'err'); return; }
 
     if (data.attendance !== 'plus') { data.companions = 0; data.companionNames = ''; }
-    if (data.attendance === 'no') { data.accommodation = ''; data.song1 = ''; data.song2 = ''; data.diet = ''; }
+    // přespání: accommodation = no | hotel | tent | open, room = single | share (jen hotel a bez doprovodu)
+    data.accommodation = data.stay === 'yes' ? (data.stayType || '') : (data.stay === 'no' ? 'no' : '');
+    if (!(data.accommodation === 'hotel' && data.attendance === 'yes')) data.room = '';
+    delete data.stay; delete data.stayType;
+    if (data.attendance === 'no') { data.accommodation = ''; data.room = ''; data.song1 = ''; data.song2 = ''; data.diet = ''; }
 
     const btn = $('button[type=submit]', form);
     btn.disabled = true;
@@ -266,7 +278,12 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email || '')) return bad('email', 'Zkontrolujte prosím e-mail.');
     if (!d.attendance) return 'Dejte nám prosím vědět, jestli dorazíte.';
     if (d.attendance === 'plus' && !(+d.companions >= 1)) return bad('companions', 'Zadejte počet osob doprovodu.');
-    if (d.attendance !== 'no' && !d.accommodation) return 'Vyberte prosím, jak to máte s přespáním.';
+    if (d.attendance !== 'no') {
+      if (!d.stay) return 'Vyberte prosím, jestli zůstanete přes noc.';
+      if (d.stay === 'yes' && !d.stayType) return 'Vyberte prosím, kde budete spát (hotel, stan, pod širákem).';
+      if (d.stay === 'yes' && d.stayType === 'hotel' && d.attendance === 'yes' && !d.room)
+        return 'Vyberte prosím, jestli chcete samostatný pokoj, nebo vám nevadí se podělit.';
+    }
     return '';
   }
   function setStatus(msg, cls) { status.textContent = msg; status.className = 'form-status ' + cls; }

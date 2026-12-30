@@ -10,7 +10,7 @@ window.WEDDING = {
   couple: { a: 'Eliška', b: 'Tomáš' },
 
   // TODO: datum a čas obřadu (ISO formát, +01:00 v zimě / +02:00 v létě)
-  date: '2027-09-11T11:00:00+02:00',
+  date: '2027-09-11T13:00:00+02:00',
 
   // TODO: do kdy mají hosté potvrdit účast (RRRR-MM-DD)
   rsvpDeadline: '2027-02-15',
@@ -33,11 +33,11 @@ window.WEDDING = {
   // Program dne – klidně upravujte i po spuštění webu
   schedule: [
     { time: '10:00', title: 'Příjezd hostů', icon: 'sakura', desc: 'Welcome drink a matcha limonáda pod lípou.' },
-    { time: '12:00', title: 'Obřad', icon: 'obrad', desc: 'Pod širým nebem v sadu.' },
-    { time: '12:45', title: 'Gratulace & focení', icon: 'foto', desc: 'Společné foto všech hostů.' },
-    { time: '13:30', title: 'Hostina', icon: 'ramen', desc: 'Česká klasika s japonskými akcenty.' },
-    { time: '14:00', title: 'Krájení dortu', icon: 'dort', desc: '' },
-    { time: '15:00', title: 'Hry & Lampiony', icon: 'lampiony', desc: 'Společenské svatební hry & pouštění lampionů.' },
+    { time: '13:00', title: 'Obřad', icon: 'obrad', desc: 'Pod širým nebem v sadu.' },
+    { time: '13:45', title: 'Gratulace & focení', icon: 'foto', desc: 'Společné foto všech hostů.' },
+    { time: '14:30', title: 'Hostina', icon: 'ramen', desc: 'Česká klasika s japonskými akcenty.' },
+    { time: '15:00', title: 'Krájení dortu', icon: 'dort', desc: '' },
+    { time: '16:00', title: 'Hry & Lampiony', icon: 'lampiony', desc: 'Společenské svatební hry & pouštění lampionů.' },
     { time: '20:00', title: 'Večerní zábava', icon: 'dorazim', desc: 'Tanec, hudba, panáky a jiné společenské aktivity!' },
     { time: '00:00', title: 'Půlnoční ramen', icon: 'ramen', desc: 'Pro ty, kdo vydrží.' },
   ],
