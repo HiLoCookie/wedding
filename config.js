@@ -1,6 +1,6 @@
 /*
  * ============================================================
- *  NASTAVENÍ SVATEBNÍHO WEBUu
+ *  NASTAVENÍ SVATEBNÍHO WEBU
  *  Vše, co je potřeba upravit, je tady. Hodnoty označené TODO
  *  nahraďte skutečnými údaji.
  * ============================================================
